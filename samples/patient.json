@@ -1,0 +1,11 @@
+{
+  "mrn": "MRN00000003",
+  "first_name": "Rohan",
+  "last_name": "Kulkarni",
+  "dob": "1990-04-12",
+  "gender": "M",
+  "phone": "+919822334455",
+  "observations": [
+    {"code": "4548-4", "name": "HbA1c", "value": 6.2, "unit": "%"}
+  ]
+}
