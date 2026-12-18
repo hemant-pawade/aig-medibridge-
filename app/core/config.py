@@ -1,5 +1,25 @@
+import os
 from functools import lru_cache
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _to_async_pg(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+asyncpg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+asyncpg://" + url[len("postgresql://") :]
+    return url
+
+
+def _to_sync_pg(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg2://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + url[len("postgresql://") :]
+    if url.startswith("postgresql+asyncpg://"):
+        return "postgresql+psycopg2://" + url[len("postgresql+asyncpg://") :]
+    return url
 
 
 class Settings(BaseSettings):
@@ -28,6 +48,20 @@ class Settings(BaseSettings):
     ERP_BASE_URL: str = "http://127.0.0.1:8000"
     MOCK_ERP_FAIL_RATE: float = 0.0
     LOG_LEVEL: str = "INFO"
+
+    @model_validator(mode="after")
+    def _normalize_cloud_urls(self) -> "Settings":
+        default_sync = "postgresql+psycopg2://postgres:postgres@127.0.0.1:5432/aig_medibridge"
+        self.DATABASE_URL = _to_async_pg(self.DATABASE_URL)
+        if self.SYNC_DATABASE_URL == default_sync and "127.0.0.1" not in self.DATABASE_URL:
+            self.SYNC_DATABASE_URL = _to_sync_pg(self.DATABASE_URL)
+        else:
+            self.SYNC_DATABASE_URL = _to_sync_pg(self.SYNC_DATABASE_URL)
+
+        port = os.getenv("PORT")
+        if port and self.ERP_BASE_URL == "http://127.0.0.1:8000":
+            self.ERP_BASE_URL = f"http://127.0.0.1:{port}"
+        return self
 
 
 @lru_cache
