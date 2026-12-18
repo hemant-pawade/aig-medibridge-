@@ -595,25 +595,38 @@
       setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
-    async function api(method, url, body = null, extraHeaders = {}) {
+    async function api(method, url, body = null, extraHeaders = {}, _retried = false) {
       const t0 = performance.now();
       const headers = { ...extraHeaders };
       if (state.token && !headers['Authorization']) headers['Authorization'] = 'Bearer ' + state.token;
       if (body && !(body instanceof URLSearchParams)) headers['Content-Type'] = 'application/json';
-      const res = await fetch(url, {
-        method,
-        headers,
-        body: body ? (body instanceof URLSearchParams ? body : JSON.stringify(body)) : null,
-      });
+      let res;
+      try {
+        res = await fetch(url, {
+          method,
+          headers,
+          body: body ? (body instanceof URLSearchParams ? body : JSON.stringify(body)) : null,
+        });
+      } catch (err) {
+        const ms = Math.round(performance.now() - t0);
+        document.getElementById('inspectorMeta').textContent = `${method} ${url} -> NETWORK ERROR (${ms}ms)`;
+        document.getElementById('inspectorOut').textContent = String(err);
+        return { status: 0, data: { detail: String(err) }, ms };
+      }
+      if (res.status === 401 && !_retried && url !== '/auth/login') {
+        await loginAs(state.role || 'ADMIN', true);
+        return api(method, url, body, extraHeaders, true);
+      }
       const ms = Math.round(performance.now() - t0);
+      const rawText = await res.text();
       let data;
-      try { data = await res.json(); } catch { data = { raw: await res.text() }; }
+      try { data = JSON.parse(rawText); } catch { data = { raw: rawText }; }
       document.getElementById('inspectorMeta').textContent = `${method} ${url} -> ${res.status} (${ms}ms)`;
       document.getElementById('inspectorOut').textContent = JSON.stringify(data, null, 2);
       return { status: res.status, data, ms };
     }
 
-    async function loginAs(role) {
+    async function loginAs(role, silent = false) {
       if (!state.creds.length) {
         const r = await fetch('/demo/credentials');
         state.creds = await r.json();
@@ -621,14 +634,14 @@
       const c = state.creds.find(x => x.role === role);
       if (!c) return;
       const form = new URLSearchParams({ username: c.email, password: c.password });
-      const res = await api('POST', '/auth/login', form);
+      const res = await api('POST', '/auth/login', form, {}, true);
       if (res.status === 200) {
         state.token = res.data.access_token;
         state.role = role;
         sessionStorage.setItem('token', state.token);
         sessionStorage.setItem('role', role);
         updateRoleUI();
-        showToast(`Signed in as ${role}`);
+        if (!silent) showToast(`Signed in as ${role}`);
       }
     }
 
@@ -783,7 +796,11 @@
         `;
       } else if (kind === 'fhir') {
         title.textContent = '4. HL7 v2 -> FHIR R4 Live Converter';
-        const sampleHl7 = "MSH|^~\\\\&|HIS|AIG_HYD|FHIR|AIG|20261218093000||ORU^R01|MSG001|P|2.5\\nPID|1||MRN00000001||Sharma^Aarav||19880514|M|||Gachibowli^Hyderabad^TS||+919876543210\\nOBX|1|NM|4548-4^HbA1c^LN||7.4|%|4.0-5.6|H|||F|||20261218092500";
+        const sampleHl7 = [
+          "MSH|^~\\&|HIS|AIG_HYD|FHIR|AIG|20261218093000||ORU^R01|MSG001|P|2.5",
+          "PID|1||MRN00000001||Sharma^Aarav||19880514|M|||Gachibowli^Hyderabad^TS||+919876543210",
+          "OBX|1|NM|4548-4^HbA1c^LN||7.4|%|4.0-5.6|H|||F|||20261218092500"
+        ].join("\n");
         body.innerHTML = `
           <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-[#0b2c4d]">
             <b>What this proves:</b> Converts legacy hospital pipe-delimited HL7 v2 messages (<code class="font-mono">MSH | PID | OBX</code>) into modern HL7 FHIR R4 JSON Bundles live.
@@ -869,18 +886,17 @@
     }
 
     async function testRbacMatrix() {
-      const patId = state.patients[0]?.id || '00000000-0000-0000-0000-000000000000';
+      const out = document.getElementById('rbacOut');
+      out.innerHTML = `<div class="text-xs font-semibold text-slate-600 mb-1">Testing permissions as <span class="text-[#1f5fa8]">${state.role || 'ADMIN'}</span>...</div>`;
       const checks = [
-        ['GET', `/patients/${patId}`, null, 'View Patient Record'],
-        ['GET', '/audit-logs', null, 'Read Audit Logs (Admin only)'],
+        ['GET', '/patients?limit=1', null, 'Search Patients'],
+        ['GET', '/audit-logs?limit=1', null, 'Read Audit Logs (Admin only)'],
         ['GET', '/reports/top-doctors-by-department', null, 'Department Reports (Admin only)'],
         ['POST', '/fhir/convert', { format: 'json', payload: { mrn: 'MRN00000001', first_name: 'Aarav', last_name: 'Sharma' } }, 'FHIR Mapper (All roles)'],
       ];
-      const out = document.getElementById('rbacOut');
-      out.innerHTML = `<div class="text-xs font-semibold text-slate-600 mb-1">Testing as <span class="text-[#1f5fa8]">${state.role}</span>:</div>`;
       for (const [m, u, b, label] of checks) {
         const r = await api(m, u, b);
-        const ok = r.status < 300;
+        const ok = r.status >= 200 && r.status < 300;
         const badge = ok
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">${r.status} Allowed</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-red-100 text-[#fb2c36] font-bold">${r.status} Blocked</span>`;
