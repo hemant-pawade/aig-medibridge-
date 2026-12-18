@@ -80,11 +80,30 @@
     }
     .word-reveal.in { opacity: 1; transform: translateY(0); }
 
-    /* Hero animated suite backdrop */
-    .suite-pulse { animation: suitePulse 9s ease-in-out infinite alternate; }
-    @keyframes suitePulse {
-      from { transform: scale(1) translate(0, 0); opacity: 0.72; }
-      to { transform: scale(1.06) translate(-1.5%, -1%); opacity: 0.95; }
+    /* Hero Ken Burns + Crossfade (video-like loop) */
+    .hero-slide-1 {
+      animation: kenBurns1 16s ease-in-out infinite alternate, crossfade1 14s ease-in-out infinite;
+    }
+    .hero-slide-2 {
+      animation: kenBurns2 16s ease-in-out infinite alternate, crossfade2 14s ease-in-out infinite;
+    }
+    @keyframes kenBurns1 {
+      0% { transform: scale(1.0) translate(0, 0); }
+      100% { transform: scale(1.09) translate(-1.5%, -1%); }
+    }
+    @keyframes kenBurns2 {
+      0% { transform: scale(1.08) translate(1%, -0.5%); }
+      100% { transform: scale(1.0) translate(-1%, 0.5%); }
+    }
+    @keyframes crossfade1 {
+      0%, 42% { opacity: 1; }
+      52%, 92% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes crossfade2 {
+      0%, 42% { opacity: 0; }
+      52%, 92% { opacity: 1; }
+      100% { opacity: 0; }
     }
     .ecg-sweep {
       stroke-dasharray: 460;
@@ -94,13 +113,6 @@
     @keyframes ecgSweep {
       0% { stroke-dashoffset: 460; }
       100% { stroke-dashoffset: -460; }
-    }
-    .monitor-scan {
-      animation: monitorScan 5s ease-in-out infinite alternate;
-    }
-    @keyframes monitorScan {
-      0% { transform: translateY(0px); opacity: 0.35; }
-      100% { transform: translateY(22px); opacity: 0.75; }
     }
     .paused * { animation-play-state: paused !important; }
 
@@ -228,62 +240,12 @@
     </div>
   </header>
 
-  <!-- 3. FULL-BLEED CINEMATIC HERO (Cath-Lab / Medical Suite Motion + Bottom Serif Headline + Search Pill) -->
+  <!-- 3. FULL-BLEED CINEMATIC HERO (Photorealistic Hospital + Cath-Lab Ken Burns Loop + Serif Headline + Search Pill) -->
   <section id="heroSection" class="relative w-full min-h-[88vh] flex flex-col justify-end overflow-hidden bg-[#06162e]">
-    <!-- Animated Cath-Lab & Medical Imaging SVG Backdrop (offline-safe, video-like ambient motion) -->
-    <div class="suite-pulse pointer-events-none absolute inset-0">
-      <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="cathGlow" cx="48%" cy="42%" r="60%">
-            <stop offset="0%" stop-color="#3b5bdb" stop-opacity="0.65"/>
-            <stop offset="45%" stop-color="#1f5fa8" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#051224" stop-opacity="1"/>
-          </radialGradient>
-          <radialGradient id="amberDoor" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#ffb067" stop-opacity="0.65"/>
-            <stop offset="100%" stop-color="#fb923c" stop-opacity="0.08"/>
-          </radialGradient>
-          <linearGradient id="glassBed" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.08"/>
-          </linearGradient>
-        </defs>
-        <rect width="1440" height="900" fill="#071a38"/>
-        <rect width="1440" height="900" fill="url(#cathGlow)"/>
-
-        <!-- Architectural clinical wall panels -->
-        <g stroke="#93c5fd" stroke-opacity="0.12" stroke-width="1">
-          <line x1="240" y1="0" x2="240" y2="900"/>
-          <line x1="560" y1="0" x2="560" y2="900"/>
-          <line x1="920" y1="0" x2="920" y2="900"/>
-          <line x1="1200" y1="0" x2="1200" y2="900"/>
-          <line x1="0" y1="220" x2="1440" y2="220"/>
-        </g>
-
-        <!-- Warm operating suite observation window (like AIG Cath Lab hero) -->
-        <rect x="1080" y="300" width="160" height="220" rx="8" fill="url(#amberDoor)" stroke="#fde68a" stroke-opacity="0.35" stroke-width="2"/>
-
-        <!-- Ceiling LED surgical panels -->
-        <rect x="430" y="95" width="180" height="36" rx="6" fill="#e0f2fe" fill-opacity="0.45"/>
-        <rect x="650" y="95" width="180" height="36" rx="6" fill="#e0f2fe" fill-opacity="0.35"/>
-
-        <!-- Robotic C-arm & imaging gantry silhouette -->
-        <path d="M360 660 V380 Q360 280 460 280 H560" stroke="#cbd5e1" stroke-opacity="0.28" stroke-width="34" stroke-linecap="round"/>
-        <circle cx="470" cy="360" r="88" stroke="#93c5fd" stroke-opacity="0.22" stroke-width="18"/>
-        <rect x="330" y="540" width="440" height="44" rx="14" fill="url(#glassBed)" stroke="#e2e8f0" stroke-opacity="0.25"/>
-
-        <!-- Dual diagnostic monitor screens with live ECG sweep -->
-        <g transform="translate(810, 310)">
-          <rect x="0" y="0" width="165" height="115" rx="8" fill="#06162e" fill-opacity="0.88" stroke="#4fd1c5" stroke-opacity="0.55" stroke-width="2"/>
-          <path class="ecg-sweep" d="M12 64 H45 L56 36 L68 92 L82 22 L94 82 L106 54 H153" stroke="#4fd1c5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect class="monitor-scan" x="10" y="14" width="145" height="2" fill="#4fd1c5" fill-opacity="0.45"/>
-        </g>
-        <g transform="translate(615, 295)">
-          <rect x="0" y="0" width="150" height="100" rx="8" fill="#06162e" fill-opacity="0.82" stroke="#60a5fa" stroke-opacity="0.4" stroke-width="2"/>
-          <circle cx="75" cy="50" r="28" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 4"/>
-          <circle cx="75" cy="50" r="14" stroke="#4fd1c5" stroke-opacity="0.7" stroke-width="2"/>
-        </g>
-      </svg>
+    <!-- Dual-layer photorealistic Ken Burns crossfade -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <img src="/static/hero-hospital.jpg" alt="" class="hero-slide-1 absolute inset-0 w-full h-full object-cover" />
+      <img src="/static/hero-cathlab.jpg" alt="" class="hero-slide-2 absolute inset-0 w-full h-full object-cover" />
     </div>
 
     <!-- AIG Top & Bottom Gradient Scrims -->
