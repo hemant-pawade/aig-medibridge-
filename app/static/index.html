@@ -36,32 +36,133 @@
       --brand-hover: #1b5394;
       --navy-bar: #0b3a6e;
       --navy-head: #0b2c4d;
-      --footer-from: #0b1f3f;
-      --footer-to: #07172f;
       --teal: #4fd1c5;
       --danger: #fb2c36;
     }
-    body { font-family: 'Inter', system-ui, sans-serif; color: #0b2c4d; background: #f8fafc; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #0b2c4d; background: #f8fafc; overflow-x: hidden; }
     .font-hero { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.02em; }
+
+    /* Nav underline */
     .nav-link { position: relative; }
     .nav-link::after {
       content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 2px;
-      background: var(--brand); transition: width 250ms ease;
+      background: var(--brand); transition: width 260ms cubic-bezier(.22,1,.36,1);
     }
     .nav-link:hover::after { width: 100%; }
-    .ecg-draw { stroke-dasharray: 420; stroke-dashoffset: 420; animation: ecgDraw 1.1s ease forwards; }
+
+    /* Preloader animations */
+    #preloader {
+      transition: transform 700ms cubic-bezier(.77,0,.175,1), opacity 500ms ease;
+    }
+    #preloader.curtain-up {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+    .pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(.22,1,.36,1) infinite;
+    }
+    .pulse-ring-delay {
+      animation: pulseRing 2.2s cubic-bezier(.22,1,.36,1) 0.7s infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .cross-beat {
+      animation: crossBeat 1.4s ease-in-out infinite;
+    }
+    @keyframes crossBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.08); }
+      45% { transform: scale(0.98); }
+      65% { transform: scale(1.04); }
+    }
+    .ecg-draw {
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+      animation: ecgDraw 1.5s cubic-bezier(.22,1,.36,1) forwards;
+    }
     @keyframes ecgDraw { to { stroke-dashoffset: 0; } }
-    .ecg-hero-path { stroke-dasharray: 28 10; animation: ecgMove 6s linear infinite; }
-    @keyframes ecgMove { to { stroke-dashoffset: -380; } }
-    .glow-drift { animation: glowDrift 20s ease-in-out infinite alternate; }
-    @keyframes glowDrift { from { transform: translate(-4%, -3%) scale(1); } to { transform: translate(5%, 4%) scale(1.08); } }
+
+    .fade-up-in {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUpIn 650ms cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes fadeUpIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero continuous motion */
+    .ecg-hero-path {
+      stroke-dasharray: 40 12;
+      animation: ecgMove 5s linear infinite;
+    }
+    @keyframes ecgMove { to { stroke-dashoffset: -520; } }
+
+    .ecg-monitor-line {
+      stroke-dasharray: 340;
+      stroke-dashoffset: 340;
+      animation: monitorSweep 2.4s ease-in-out infinite;
+    }
+    @keyframes monitorSweep {
+      0% { stroke-dashoffset: 340; opacity: 0.4; }
+      55% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -340; opacity: 0.25; }
+    }
+
+    .glow-drift { animation: glowDrift 16s ease-in-out infinite alternate; }
+    @keyframes glowDrift {
+      from { transform: translate(-4%, -3%) scale(1); }
+      to { transform: translate(6%, 5%) scale(1.1); }
+    }
+
+    .float-slow { animation: floatY 5.5s ease-in-out infinite; }
+    .float-delay { animation: floatY 6.5s ease-in-out 1.2s infinite; }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
     .siren-ring { animation: sirenPulse 1.8s ease-out infinite; }
-    @keyframes sirenPulse { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.9); opacity: 0; } }
-    .card-elevated { box-shadow: 0 1px 2px rgba(11,44,77,.06), 0 8px 24px rgba(11,44,77,.06); transition: transform 200ms ease, box-shadow 200ms ease; }
-    .card-elevated:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(11,44,77,.14); }
-    .tile-flip { transition: transform 300ms ease, background-color 250ms ease; }
-    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease-out, transform 500ms ease-out; }
+    @keyframes sirenPulse { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(2); opacity: 0; } }
+
+    /* Cards & scroll reveal */
+    .card-elevated {
+      box-shadow: 0 2px 6px rgba(11,44,77,.05), 0 10px 28px rgba(11,44,77,.06);
+      transition: transform 240ms cubic-bezier(.22,1,.36,1), box-shadow 240ms ease, border-color 240ms ease;
+    }
+    .card-elevated:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 36px rgba(31,95,168,.14);
+      border-color: rgba(31,95,168,.35);
+    }
+    .tile-flip { transition: transform 280ms ease, background-color 250ms ease; }
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 600ms cubic-bezier(.22,1,.36,1), transform 600ms cubic-bezier(.22,1,.36,1);
+    }
     .reveal.in { opacity: 1; transform: translateY(0); }
+
+    /* Flowing pipeline dot */
+    .flow-arrow {
+      animation: arrowPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes arrowPulse {
+      0%, 100% { transform: translateX(0); opacity: 0.45; }
+      50% { transform: translateX(4px); opacity: 1; }
+    }
+
+    /* Drawer slide-in */
+    #drawerPanel {
+      animation: drawerSlide 260ms cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes drawerSlide {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
       .reveal { opacity: 1; transform: none; }
@@ -69,19 +170,38 @@
   </style>
 </head>
 <body class="antialiased pb-16 md:pb-0">
-  <!-- 1. PRELOADER -->
-  <div id="preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-white" style="background:linear-gradient(135deg,#0b2c4d,#0b3a6e);" role="dialog" aria-label="Loading AIG MediBridge">
-    <div class="flex flex-col items-center gap-4">
-      <svg width="88" height="64" viewBox="0 0 88 64" fill="none" aria-hidden="true">
-        <rect x="28" y="8" width="32" height="32" rx="8" fill="#1f5fa8" stroke="#4fd1c5" stroke-width="2"/>
-        <path d="M44 16v16M36 24h16" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
-        <path class="ecg-draw" d="M4 50 H26 L32 38 L38 58 L45 32 L51 54 L56 46 H84" stroke="#4fd1c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="text-xl font-semibold tracking-tight">AIG MediBridge</div>
-      <div class="w-40 h-1 rounded-full bg-white/20 overflow-hidden">
-        <div id="preloaderBar" class="h-full bg-[#4fd1c5] transition-all duration-1000 w-0"></div>
+
+  <!-- 1. CINEMATIC MEDICAL PRELOADER -->
+  <div id="preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-white overflow-hidden" style="background:radial-gradient(circle at 50% 42%, #134b8a 0%, #0b2c4d 58%, #07192e 100%);" role="dialog" aria-label="Loading AIG MediBridge">
+    <div class="pointer-events-none absolute inset-0 opacity-10" style="background-image:radial-gradient(#4fd1c5 1px,transparent 1px);background-size:28px 28px;"></div>
+    <div class="relative flex flex-col items-center text-center px-6">
+      <!-- Concentric sonar rings -->
+      <div class="relative w-32 h-32 flex items-center justify-center mb-5">
+        <span class="pulse-ring absolute inset-0 rounded-full border border-[#4fd1c5]/40"></span>
+        <span class="pulse-ring-delay absolute inset-2 rounded-full border border-white/25"></span>
+        <div class="cross-beat relative w-20 h-20 rounded-2xl bg-[#1f5fa8] border-2 border-[#4fd1c5] shadow-[0_0_40px_rgba(79,209,197,0.35)] flex items-center justify-center">
+          <svg width="44" height="44" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M18 7v22M7 18h22" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
-      <button id="skipPreloader" type="button" class="mt-2 text-xs text-white/70 hover:text-white underline hidden">Skip</button>
+
+      <!-- Sweeping ECG line -->
+      <svg width="260" height="46" viewBox="0 0 260 46" fill="none" class="mb-4" aria-hidden="true">
+        <path class="ecg-draw" d="M4 26 H72 L86 10 L98 40 L114 4 L128 36 L140 22 L150 26 H256" stroke="#4fd1c5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+
+      <div class="fade-up-in text-2xl md:text-3xl font-hero font-semibold tracking-tight" style="animation-delay:180ms;">
+        AIG <span class="text-[#4fd1c5]">MediBridge</span>
+      </div>
+      <div class="fade-up-in text-xs md:text-sm text-slate-300 mt-1.5 tracking-wide" style="animation-delay:320ms;">
+        Health Powered by Science &bull; Backend Powered by Precision
+      </div>
+
+      <div class="w-48 h-1 rounded-full bg-white/15 overflow-hidden mt-5">
+        <div id="preloaderBar" class="h-full bg-gradient-to-r from-[#4fd1c5] to-white transition-all duration-[1400ms] ease-out w-0"></div>
+      </div>
+      <button id="skipPreloader" type="button" onclick="hidePreloader()" class="mt-4 text-xs text-white/65 hover:text-white underline cursor-pointer">Skip Intro &rarr;</button>
     </div>
   </div>
 
@@ -96,6 +216,7 @@
         <span class="truncate font-medium">24/7 HIS/LIS Integration Monitor &bull; Gachibowli, Hyderabad</span>
       </div>
       <div id="healthPills" class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="replayPreloader()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium transition cursor-pointer" title="Replay Intro Loader">&#8635; Intro</button>
         <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-xs"><span id="dot-api" class="w-2 h-2 rounded-full bg-emerald-400"></span>API</span>
         <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-xs"><span id="dot-pg" class="w-2 h-2 rounded-full bg-emerald-400"></span>Postgres</span>
         <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-xs"><span id="dot-redis" class="w-2 h-2 rounded-full bg-emerald-400"></span>Redis</span>
@@ -105,10 +226,10 @@
   </div>
 
   <!-- 3. STICKY NAVBAR -->
-  <header id="navbar" class="sticky top-0 z-40 bg-white border-b border-slate-200 transition-all duration-200">
+  <header id="navbar" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 transition-all duration-200">
     <div class="max-w-[1200px] mx-auto px-4 h-[68px] flex items-center justify-between gap-4">
       <a href="#" class="flex items-center gap-2.5 font-bold text-lg text-[#0b2c4d]">
-        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
           <rect width="36" height="36" rx="10" fill="#1f5fa8"/>
           <path d="M18 9v18M9 18h18" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
           <path d="M5 24h8l2.5-5 3 8 2.5-6h10" stroke="#4fd1c5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -116,14 +237,14 @@
         <span>AIG MediBridge</span>
       </a>
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700">
-        <a href="#demos" class="nav-link hover:text-[#1f5fa8]">Find Doctor</a>
-        <a href="#demos" class="nav-link hover:text-[#1f5fa8]">Gachibowli</a>
-        <a href="#demos" class="nav-link hover:text-[#1f5fa8]">Integrations</a>
-        <a href="#demos" class="nav-link hover:text-[#1f5fa8]">Audit</a>
+        <a href="#centres" class="nav-link hover:text-[#1f5fa8]">Centres</a>
+        <a href="#demos" class="nav-link hover:text-[#1f5fa8]">Live Demos</a>
+        <a href="#demos" onclick="openDrawer('booking');return false;" class="nav-link hover:text-[#1f5fa8]">OPD Race</a>
+        <a href="#demos" onclick="openDrawer('audit');return false;" class="nav-link hover:text-[#1f5fa8]">RBAC &amp; Audit</a>
         <a href="#how-it-works" class="nav-link hover:text-[#1f5fa8]">Architecture</a>
       </nav>
       <div class="flex items-center gap-2">
-        <a href="/docs" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition active:scale-[.98] group">
+        <a href="/docs" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition active:scale-[.98] shadow-sm group">
           <span>Swagger /docs</span>
           <span class="transition-transform group-hover:translate-x-0.5">&rarr;</span>
         </a>
@@ -131,60 +252,118 @@
       </div>
     </div>
     <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm">
+      <a href="#centres" class="block py-1.5 text-slate-700">Centres of Excellence</a>
       <a href="#demos" class="block py-1.5 text-slate-700">Live Demos</a>
       <a href="#how-it-works" class="block py-1.5 text-slate-700">Architecture</a>
+      <button type="button" onclick="replayPreloader()" class="block py-1.5 text-slate-700 font-medium">&#8635; Replay Intro Loader</button>
       <a href="/docs" target="_blank" class="block py-1.5 text-[#1f5fa8] font-semibold">Open Swagger /docs</a>
     </div>
   </header>
 
-  <!-- 4. HERO -->
-  <section class="relative overflow-hidden text-white min-h-[74vh] flex items-center" style="background:linear-gradient(135deg,#0b2c4d 0%,#0b3a6e 100%);">
-    <div class="glow-drift pointer-events-none absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full" style="background:radial-gradient(circle,rgba(79,209,197,.22),transparent 70%);"></div>
-    <div class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image:radial-gradient(#fff 1px,transparent 1px);background-size:24px 24px;"></div>
-    <svg class="pointer-events-none absolute bottom-10 left-0 w-full h-24 opacity-35" viewBox="0 0 1200 100" preserveAspectRatio="none" fill="none">
+  <!-- 4. CINEMATIC SPLIT HERO -->
+  <section class="relative overflow-hidden text-white min-h-[76vh] flex items-center" style="background:linear-gradient(135deg,#08223d 0%,#0b3a6e 55%,#144c8b 100%);">
+    <div class="glow-drift pointer-events-none absolute -top-24 -right-24 w-[560px] h-[560px] rounded-full" style="background:radial-gradient(circle,rgba(79,209,197,.25),transparent 70%);"></div>
+    <div class="glow-drift pointer-events-none absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full" style="background:radial-gradient(circle,rgba(31,95,168,.45),transparent 70%);"></div>
+    <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image:radial-gradient(#fff 1px,transparent 1px);background-size:24px 24px;"></div>
+    <svg class="pointer-events-none absolute bottom-12 left-0 w-full h-24 opacity-30" viewBox="0 0 1200 100" preserveAspectRatio="none" fill="none">
       <path class="ecg-hero-path" d="M0 60 H260 L290 25 L315 88 L345 12 L370 72 L390 60 H740 L770 25 L795 88 L825 12 L850 72 L870 60 H1200" stroke="#4fd1c5" stroke-width="2.4"/>
     </svg>
-    <div class="relative max-w-[1200px] mx-auto px-4 py-16 md:py-24 w-full">
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-[#4fd1c5] mb-5">
-        <span class="w-2 h-2 rounded-full bg-[#4fd1c5]"></span> Hospital Backend Integration Demo
-      </span>
-      <h1 class="font-hero font-semibold leading-[1.12] max-w-3xl mb-5" style="font-size:clamp(2.15rem,5vw,3.9rem);">
-        Health Powered by Science.<br/>
-        <span class="text-[#4fd1c5]">Backend Powered by Precision.</span>
-      </h1>
-      <p class="text-slate-200 max-w-2xl text-base md:text-lg mb-8">
-        Concurrency-safe OPD slot locking, idempotent LIS-to-SAP webhooks, immutable audit trails, and live HL7 v2 to FHIR R4 mapping on FastAPI &amp; PostgreSQL.
-      </p>
-      <div class="flex flex-wrap items-center gap-3">
-        <a href="#demos" class="px-6 py-3 rounded-full bg-white text-[#0b2c4d] font-semibold text-sm hover:bg-slate-100 transition active:scale-[.98]">Run the live demos</a>
-        <a href="/docs" target="_blank" class="px-6 py-3 rounded-full border border-white/35 text-white font-semibold text-sm hover:bg-white/10 transition">Open Swagger</a>
+
+    <div class="relative max-w-[1200px] mx-auto px-4 py-14 md:py-20 pb-24 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Left Hero Copy -->
+      <div class="lg:col-span-7">
+        <span class="fade-up-in inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-[#4fd1c5] mb-5" style="animation-delay:100ms;">
+          <span class="w-2 h-2 rounded-full bg-[#4fd1c5] animate-pulse"></span> Hospital HIS / LIS / ERP Integration Platform
+        </span>
+        <h1 class="fade-up-in font-hero font-semibold leading-[1.1] mb-5" style="font-size:clamp(2.25rem,4.8vw,3.9rem); animation-delay:200ms;">
+          Health Powered by Science.<br/>
+          <span class="text-[#4fd1c5]">Backend Powered by Precision.</span>
+        </h1>
+        <p class="fade-up-in text-slate-200 max-w-xl text-base md:text-lg mb-8 leading-relaxed" style="animation-delay:320ms;">
+          Concurrency-safe OPD slot locking, idempotent LIS-to-SAP webhooks, immutable PostgreSQL audit trails, and live HL7 v2 to FHIR R4 mapping.
+        </p>
+        <!-- 4 AIG-style Pill CTAs -->
+        <div class="fade-up-in flex flex-wrap items-center gap-3" style="animation-delay:420ms;">
+          <button type="button" onclick="openDrawer('booking')" class="px-5 py-3 rounded-full bg-white text-[#0b2c4d] font-semibold text-sm hover:bg-slate-100 transition active:scale-[.98] shadow-md cursor-pointer">Book OPD Slot</button>
+          <button type="button" onclick="openDrawer('webhook')" class="px-5 py-3 rounded-full bg-[#4fd1c5] text-[#0b2c4d] font-semibold text-sm hover:bg-[#3cc4b8] transition active:scale-[.98] shadow-md cursor-pointer">Send Lab Result</button>
+          <button type="button" onclick="openDrawer('audit')" class="px-5 py-3 rounded-full border border-white/35 text-white font-semibold text-sm hover:bg-white/10 transition cursor-pointer">RBAC &amp; Audit</button>
+          <a href="/docs" target="_blank" class="px-5 py-3 rounded-full border border-white/35 text-white font-semibold text-sm hover:bg-white/10 transition">Open Swagger &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Right Hero Live Clinical Telemetry Card -->
+      <div class="lg:col-span-5 relative">
+        <div class="float-slow relative rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-xs font-semibold tracking-wider uppercase text-[#4fd1c5]">Live Clinical Telemetry</span>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white/10 text-white/80">PostgreSQL 16</span>
+          </div>
+
+          <!-- Animated ECG Monitor Box -->
+          <div class="rounded-2xl bg-[#071a30]/80 border border-white/10 p-4 mb-4">
+            <div class="flex items-center justify-between text-[11px] text-slate-300 mb-2">
+              <span>HIS &harr; LIS &harr; SAP Heartbeat</span>
+              <span class="font-mono text-[#4fd1c5]">99.98% SLA</span>
+            </div>
+            <svg class="w-full h-16" viewBox="0 0 320 64" fill="none">
+              <path d="M0 36 H320" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <path class="ecg-monitor-line" d="M0 36 H65 L80 16 L94 54 L110 8 L124 48 L138 30 L148 36 H215 L228 20 L240 50 L254 12 L268 44 L280 32 H320" stroke="#4fd1c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Telemetry metrics -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-white/10 p-3 border border-white/10">
+              <div class="text-slate-300 text-[11px]">OPD Race Guard</div>
+              <div class="font-bold text-white mt-0.5">SELECT FOR UPDATE</div>
+              <div class="text-[#4fd1c5] text-[11px] mt-0.5">1 wins &bull; 19 get 409</div>
+            </div>
+            <div class="rounded-xl bg-white/10 p-3 border border-white/10">
+              <div class="text-slate-300 text-[11px]">Audit Integrity</div>
+              <div class="font-bold text-white mt-0.5">Append-Only Trigger</div>
+              <div class="text-[#4fd1c5] text-[11px] mt-0.5">PII Masked &bull; Zero Tamper</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating mini badge -->
+        <div class="float-delay hidden sm:flex items-center gap-2.5 absolute -bottom-4 -left-4 rounded-2xl bg-white text-[#0b2c4d] px-4 py-2.5 shadow-xl border border-slate-100">
+          <span class="w-8 h-8 rounded-full bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center font-bold text-xs">R4</span>
+          <div class="text-xs">
+            <div class="font-bold">HL7 v2 &rarr; FHIR R4</div>
+            <div class="text-slate-500 text-[11px]">Instant Bundle Mapper</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 5. QUICK-ACTION STRIP -->
+  <!-- 5. FLOATING QUICK-ACTION STRIP -->
   <div class="max-w-[1200px] mx-auto px-4 -mt-12 relative z-10">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-      <button type="button" onclick="openDrawer('booking')" class="p-5 flex items-center gap-4 text-left hover:bg-slate-50 transition rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
-        <div class="w-12 h-12 rounded-full bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+      <button type="button" onclick="openDrawer('booking')" class="group p-5 flex items-center gap-4 text-left hover:bg-slate-50 transition rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none cursor-pointer">
+        <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center shrink-0 transition">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </div>
         <div class="flex-1"><div class="font-semibold text-[#0b2c4d]">Book OPD Slot</div><div class="text-xs text-slate-500">Test 20-way race protection</div></div>
-        <span class="text-[#1f5fa8] font-semibold">&rarr;</span>
+        <span class="text-[#1f5fa8] font-semibold transition-transform group-hover:translate-x-1">&rarr;</span>
       </button>
-      <button type="button" onclick="openDrawer('webhook')" class="p-5 flex items-center gap-4 text-left hover:bg-slate-50 transition">
-        <div class="w-12 h-12 rounded-full bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0">
+      <button type="button" onclick="openDrawer('webhook')" class="group p-5 flex items-center gap-4 text-left hover:bg-slate-50 transition cursor-pointer">
+        <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center shrink-0 transition">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l4 8a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 15l4-8V3z"/></svg>
         </div>
         <div class="flex-1"><div class="font-semibold text-[#0b2c4d]">Send Lab Result</div><div class="text-xs text-slate-500">202 queued &amp; 200 idempotent</div></div>
-        <span class="text-[#1f5fa8] font-semibold">&rarr;</span>
+        <span class="text-[#1f5fa8] font-semibold transition-transform group-hover:translate-x-1">&rarr;</span>
       </button>
-      <button type="button" onclick="openDrawer('fhir')" class="p-5 flex items-center gap-4 text-left hover:bg-slate-50 transition rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none">
-        <div class="w-12 h-12 rounded-full bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0">
+      <button type="button" onclick="openDrawer('fhir')" class="group p-5 flex items-center gap-4 text-left hover:bg-slate-50 transition rounded-b-2xl md:rounded-r-2xl md:rounded-bl-none cursor-pointer">
+        <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center shrink-0 transition">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
         </div>
         <div class="flex-1"><div class="font-semibold text-[#0b2c4d]">Convert HL7 &rarr; FHIR</div><div class="text-xs text-slate-500">Live HL7 v2 Bundle mapper</div></div>
-        <span class="text-[#1f5fa8] font-semibold">&rarr;</span>
+        <span class="text-[#1f5fa8] font-semibold transition-transform group-hover:translate-x-1">&rarr;</span>
       </button>
     </div>
   </div>
@@ -192,36 +371,85 @@
   <!-- 6. LIVE STATS BAND + ROLE SWITCHER -->
   <section class="max-w-[1200px] mx-auto px-4 pt-12 pb-6">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center"><div id="stat-patients" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div><div class="text-xs font-semibold text-[#0b2c4d] mt-1">Patients</div><div class="text-[11px] text-slate-400">live from PostgreSQL</div></div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center"><div id="stat-appointments" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div><div class="text-xs font-semibold text-[#0b2c4d] mt-1">Appointments</div><div class="text-[11px] text-slate-400">live from PostgreSQL</div></div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center"><div id="stat-lab_results" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div><div class="text-xs font-semibold text-[#0b2c4d] mt-1">Lab Results</div><div class="text-[11px] text-slate-400">live from PostgreSQL</div></div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center"><div id="stat-audit_logs" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div><div class="text-xs font-semibold text-[#0b2c4d] mt-1">Audit Entries</div><div class="text-[11px] text-slate-400">live from PostgreSQL</div></div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-5 text-center border-t-4 border-t-[#1f5fa8]">
+        <div id="stat-patients" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div>
+        <div class="text-xs font-semibold text-[#0b2c4d] mt-1">Patients</div>
+        <div class="text-[11px] text-slate-400">live from PostgreSQL</div>
+      </div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-5 text-center border-t-4 border-t-[#4fd1c5]">
+        <div id="stat-appointments" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div>
+        <div class="text-xs font-semibold text-[#0b2c4d] mt-1">Appointments</div>
+        <div class="text-[11px] text-slate-400">live from PostgreSQL</div>
+      </div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-5 text-center border-t-4 border-t-[#1f5fa8]">
+        <div id="stat-lab_results" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div>
+        <div class="text-xs font-semibold text-[#0b2c4d] mt-1">Lab Results</div>
+        <div class="text-[11px] text-slate-400">live from PostgreSQL</div>
+      </div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-5 text-center border-t-4 border-t-[#4fd1c5]">
+        <div id="stat-audit_logs" class="text-2xl md:text-3xl font-bold text-[#1f5fa8]">0</div>
+        <div class="text-xs font-semibold text-[#0b2c4d] mt-1">Audit Entries</div>
+        <div class="text-[11px] text-slate-400">live from PostgreSQL</div>
+      </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="reveal bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Act As Role:</span>
-        <button type="button" data-role="ADMIN" class="role-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8]">Admin</button>
-        <button type="button" data-role="DOCTOR" class="role-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8]">Doctor</button>
-        <button type="button" data-role="RECEPTIONIST" class="role-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8]">Receptionist</button>
-        <button type="button" data-role="LAB_TECH" class="role-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8]">Lab Tech</button>
+        <button type="button" data-role="ADMIN" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8] cursor-pointer transition">Admin</button>
+        <button type="button" data-role="DOCTOR" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8] cursor-pointer transition">Doctor</button>
+        <button type="button" data-role="RECEPTIONIST" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8] cursor-pointer transition">Receptionist</button>
+        <button type="button" data-role="LAB_TECH" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8] cursor-pointer transition">Lab Tech</button>
       </div>
       <div id="authBadge" class="text-xs font-medium text-slate-600">Not signed in &mdash; click a role</div>
     </div>
   </section>
 
+  <!-- 6B. AIG-STYLE CENTRES OF EXCELLENCE (WHITE MEDICAL GRID) -->
+  <section id="centres" class="max-w-[1200px] mx-auto px-4 py-8">
+    <div class="reveal flex flex-wrap items-end justify-between gap-4 mb-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#1f5fa8]">Clinical &amp; Systems Architecture</span>
+        <h2 class="font-hero text-2xl md:text-3xl font-semibold text-[#0b2c4d] mt-1">Hospital Departments &amp; Modules</h2>
+      </div>
+      <span class="text-xs text-slate-500">48 Specialists &bull; 8 Departments &bull; 100% RBAC Enforced</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0 font-bold text-xs">GI</div>
+        <div><div class="text-sm font-bold text-[#0b2c4d]">Gastroenterology</div><div class="text-[11px] text-slate-500">OPD &amp; Endoscopy</div></div>
+      </div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0 font-bold text-xs">CV</div>
+        <div><div class="text-sm font-bold text-[#0b2c4d]">Cardiology</div><div class="text-[11px] text-slate-500">ECG &amp; Cath Lab</div></div>
+      </div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0 font-bold text-xs">HP</div>
+        <div><div class="text-sm font-bold text-[#0b2c4d]">Hepatology</div><div class="text-[11px] text-slate-500">Liver &amp; Transplant</div></div>
+      </div>
+      <div class="reveal card-elevated bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#eff6ff] text-[#1f5fa8] flex items-center justify-center shrink-0 font-bold text-xs">LIS</div>
+        <div><div class="text-sm font-bold text-[#0b2c4d]">Pathology &amp; Lab</div><div class="text-[11px] text-slate-500">HL7 / SAP Sync</div></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 7. DEMO CARDS GRID -->
   <section id="demos" class="max-w-[1200px] mx-auto px-4 py-10">
-    <div class="mb-6">
-      <h2 class="text-2xl md:text-3xl font-bold text-[#0b2c4d]">Prove it live</h2>
+    <div class="reveal mb-6">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[#1f5fa8]">Interactive Backend Verification</span>
+      <h2 class="font-hero text-2xl md:text-3xl font-semibold text-[#0b2c4d] mt-1">Prove it live</h2>
       <p class="text-sm text-slate-600 mt-1">Click any card to open the interactive test drawer against the real FastAPI + PostgreSQL backend.</p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- Card 1 -->
       <div class="reveal card-elevated group bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
         <div>
-          <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition mb-4">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-red-50 text-[#fb2c36] font-semibold">Concurrency Lock</span>
           </div>
           <h3 class="text-lg font-bold text-[#0b2c4d]">1. OPD Double-Booking Race</h3>
           <p class="text-sm text-slate-600 mt-1">Fire 20 concurrent booking requests for the exact same doctor slot. Only 1 succeeds; 19 get blocked with 409 Conflict.</p>
@@ -230,13 +458,16 @@
             <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-xs font-medium text-[#fb2c36]">409 Conflict</span>
           </div>
         </div>
-        <button type="button" onclick="openDrawer('booking')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition">Run demo &rarr;</button>
+        <button type="button" onclick="openDrawer('booking')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition cursor-pointer">Run demo &rarr;</button>
       </div>
       <!-- Card 2 -->
       <div class="reveal card-elevated group bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
         <div>
-          <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition mb-4">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l4 8a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 15l4-8V3z"/></svg>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l4 8a3 3 0 0 1-2.7 4.3H7.7A3 3 0 0 1 5 15l4-8V3z"/></svg>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-blue-50 text-[#1f5fa8] font-semibold">Idempotent Sync</span>
           </div>
           <h3 class="text-lg font-bold text-[#0b2c4d]">2. LIS/SAP Webhook Idempotency</h3>
           <p class="text-sm text-slate-600 mt-1">Send a lab result twice with the same Idempotency-Key. First returns 202 Queued; duplicate returns 200 Ignored with async ERP sync.</p>
@@ -245,13 +476,16 @@
             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-xs font-medium text-slate-700">Redis + Celery</span>
           </div>
         </div>
-        <button type="button" onclick="openDrawer('webhook')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition">Run demo &rarr;</button>
+        <button type="button" onclick="openDrawer('webhook')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition cursor-pointer">Run demo &rarr;</button>
       </div>
       <!-- Card 3 -->
       <div class="reveal card-elevated group bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
         <div>
-          <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition mb-4">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">HIPAA / Security</span>
           </div>
           <h3 class="text-lg font-bold text-[#0b2c4d]">3. RBAC &amp; Immutable Audit Logs</h3>
           <p class="text-sm text-slate-600 mt-1">Live permission matrix testing across 4 hospital roles, PII-masked audit trail, and PostgreSQL trigger tamper test.</p>
@@ -260,13 +494,16 @@
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-xs font-medium text-emerald-700">PII Masked</span>
           </div>
         </div>
-        <button type="button" onclick="openDrawer('audit')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition">Run demo &rarr;</button>
+        <button type="button" onclick="openDrawer('audit')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition cursor-pointer">Run demo &rarr;</button>
       </div>
       <!-- Card 4 -->
       <div class="reveal card-elevated group bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between">
         <div>
-          <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition mb-4">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-full bg-[#eff6ff] group-hover:bg-[#1f5fa8] text-[#1f5fa8] group-hover:text-white flex items-center justify-center transition">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 font-semibold">Interoperability</span>
           </div>
           <h3 class="text-lg font-bold text-[#0b2c4d]">4. HL7 v2 &rarr; FHIR R4 Converter</h3>
           <p class="text-sm text-slate-600 mt-1">Parse pipe-delimited HL7 ADT/ORU clinical messages into structured FHIR R4 Patient &amp; Observation Bundles live.</p>
@@ -275,25 +512,25 @@
             <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-xs font-medium text-teal-800">FHIR R4 Bundle</span>
           </div>
         </div>
-        <button type="button" onclick="openDrawer('fhir')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition">Run demo &rarr;</button>
+        <button type="button" onclick="openDrawer('fhir')" class="mt-5 w-full py-2.5 rounded-xl bg-[#1f5fa8] hover:bg-[#1b5394] text-white text-sm font-semibold transition cursor-pointer">Run demo &rarr;</button>
       </div>
     </div>
   </section>
 
   <!-- 8. HOW IT WORKS -->
   <section id="how-it-works" class="max-w-[1200px] mx-auto px-4 py-10">
-    <div class="bg-white rounded-2xl border border-slate-200 p-6">
-      <h2 class="text-lg font-bold text-[#0b2c4d] mb-4">How It Works</h2>
+    <div class="reveal bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <h2 class="font-hero text-xl font-semibold text-[#0b2c4d] mb-4">How It Works</h2>
       <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-[#0b2c4d]">
-        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8]">1. Client / LIS</div>
-        <span class="text-slate-400">&rarr;</span>
-        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8]">2. FastAPI + Pydantic v2</div>
-        <span class="text-slate-400">&rarr;</span>
-        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8]">3. PostgreSQL 16 (Locks + Triggers)</div>
-        <span class="text-slate-400">&rarr;</span>
-        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8]">4. Redis (Idempotency + Rate Limit)</div>
-        <span class="text-slate-400">&rarr;</span>
-        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8]">5. Celery + Mock SAP/ERP</div>
+        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8] border border-blue-100">1. Client / LIS</div>
+        <span class="flow-arrow text-[#1f5fa8] font-bold">&rarr;</span>
+        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8] border border-blue-100">2. FastAPI + Pydantic v2</div>
+        <span class="flow-arrow text-[#1f5fa8] font-bold">&rarr;</span>
+        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8] border border-blue-100">3. PostgreSQL 16 (Locks + Triggers)</div>
+        <span class="flow-arrow text-[#1f5fa8] font-bold">&rarr;</span>
+        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8] border border-blue-100">4. Redis (Idempotency + Rate Limit)</div>
+        <span class="flow-arrow text-[#1f5fa8] font-bold">&rarr;</span>
+        <div class="px-4 py-2.5 rounded-xl bg-[#eff6ff] text-[#1f5fa8] border border-blue-100">5. Celery + Mock SAP/ERP</div>
       </div>
     </div>
   </section>
@@ -327,7 +564,7 @@
   </div>
 
   <!-- SIDE DRAWER -->
-  <div id="drawerOverlay" class="hidden fixed inset-0 z-50 bg-[#0b2c4d]/50 flex justify-end" role="dialog" aria-modal="true">
+  <div id="drawerOverlay" class="hidden fixed inset-0 z-50 bg-[#0b2c4d]/50 backdrop-blur-xs flex justify-end" role="dialog" aria-modal="true">
     <div id="drawerPanel" class="bg-white w-full max-w-[560px] h-full overflow-y-auto shadow-2xl p-6 flex flex-col gap-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <h2 id="drawerTitle" class="text-lg font-bold text-[#0b2c4d]">Demo</h2>
@@ -347,7 +584,7 @@
   <div id="toast" class="hidden fixed bottom-16 md:bottom-5 right-5 z-[60] px-4 py-2.5 rounded-xl bg-[#0b2c4d] text-white text-xs font-medium shadow-lg"></div>
 
   <script>
-    const state = { token: sessionStorage.getItem('token') || '', role: sessionStorage.getItem('role') || '', creds: [], doctors: [], patients: [] };
+    const state = { token: sessionStorage.getItem('token') || '', role: sessionStorage.getItem('role') || '', creds: [], doctors: [], patients: [], statsAnimated: false };
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -397,10 +634,23 @@
       document.querySelectorAll('.role-btn').forEach(b => {
         const active = b.dataset.role === state.role;
         b.className = active
-          ? 'role-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1f5fa8] text-white border border-[#1f5fa8]'
-          : 'role-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8]';
+          ? 'role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1f5fa8] text-white border border-[#1f5fa8] shadow-sm cursor-pointer transition'
+          : 'role-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 hover:border-[#1f5fa8] cursor-pointer transition';
       });
       document.getElementById('authBadge').textContent = state.role ? `Acting as: ${state.role}` : 'Not signed in — click a role';
+    }
+
+    function animateCounter(el, target) {
+      const start = 0;
+      const dur = 750;
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(start + (target - start) * eased).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     }
 
     async function refreshHealthAndStats() {
@@ -418,8 +668,15 @@
         const s = await fetch('/demo/stats');
         const sd = await s.json();
         ['patients', 'appointments', 'lab_results', 'audit_logs'].forEach(k => {
-          document.getElementById('stat-' + k).textContent = (sd[k] ?? 0).toLocaleString();
+          const el = document.getElementById('stat-' + k);
+          const val = sd[k] ?? 0;
+          if (!state.statsAnimated) {
+            animateCounter(el, val);
+          } else {
+            el.textContent = val.toLocaleString();
+          }
         });
+        state.statsAnimated = true;
       } catch {}
     }
 
@@ -613,25 +870,30 @@
     document.getElementById('mobileMenuBtn').onclick = () => document.getElementById('mobileMenu').classList.toggle('hidden');
     document.querySelectorAll('.role-btn').forEach(b => b.onclick = () => loginAs(b.dataset.role));
 
-    // Preloader lifecycle
-    const pre = document.getElementById('preloader');
-    if (sessionStorage.getItem('preloaderSeen')) {
-      pre.remove();
-    } else {
-      setTimeout(() => document.getElementById('preloaderBar').classList.add('w-full'), 50);
-      setTimeout(() => document.getElementById('skipPreloader').classList.remove('hidden'), 1000);
-      const hidePre = () => {
-        sessionStorage.setItem('preloaderSeen', '1');
-        pre.style.opacity = '0';
-        pre.style.transition = 'opacity 400ms ease';
-        setTimeout(() => pre.remove(), 400);
-      };
-      document.getElementById('skipPreloader').onclick = hidePre;
-      setTimeout(hidePre, 1500);
+    // Preloader lifecycle (curtain slide-up reveal + replayable)
+    let preTimer = null;
+    function startPreloader() {
+      const pre = document.getElementById('preloader');
+      const bar = document.getElementById('preloaderBar');
+      pre.classList.remove('hidden', 'curtain-up');
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = '100%'; }, 60);
+      clearTimeout(preTimer);
+      preTimer = setTimeout(hidePreloader, 1900);
     }
+    function hidePreloader() {
+      clearTimeout(preTimer);
+      const pre = document.getElementById('preloader');
+      pre.classList.add('curtain-up');
+      setTimeout(() => pre.classList.add('hidden'), 720);
+    }
+    function replayPreloader() {
+      startPreloader();
+    }
+    startPreloader();
 
-    // Scroll reveal + sticky shrink
-    const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); }), { threshold: 0.1 });
+    // Scroll reveal + sticky shadow
+    const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); }), { threshold: 0.08 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     window.addEventListener('scroll', () => {
       const nb = document.getElementById('navbar');
