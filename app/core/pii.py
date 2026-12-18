@@ -54,7 +54,11 @@ def mask_dob(dob: date | datetime | str | None) -> str | None:
 
 
 def mask_aadhaar(text: str) -> str:
-    return _AADHAAR_RE.sub(lambda m: f"****-****-{re.sub(r'\\D', '', m.group(1))[-4:]}", text)
+    def _repl(m: re.Match[str]) -> str:
+        digits = re.sub(r"\D", "", m.group(1))
+        return f"****-****-{digits[-4:]}"
+
+    return _AADHAAR_RE.sub(_repl, text)
 
 
 def mask_free_text(text: str) -> str:
