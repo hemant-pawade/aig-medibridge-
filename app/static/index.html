@@ -366,8 +366,8 @@
   <section id="architecture" class="bg-[#1f5fa8] text-white py-16 md:py-24">
     <div class="max-w-[1280px] mx-auto px-4 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
       <!-- Left: Telemetry Visual Card + Floating #3f7abd Stat Badge -->
-      <div class="lg:col-span-5 relative reveal">
-        <div class="rounded-2xl bg-[#0b2c4d] border border-white/15 p-6 shadow-xl">
+      <div class="lg:col-span-5 relative reveal pb-4">
+        <div class="rounded-2xl bg-[#0b2c4d] border border-white/15 p-6 pb-8 shadow-xl">
           <div class="flex items-center justify-between text-xs text-slate-300 mb-3">
             <span class="inline-flex items-center gap-2 font-semibold text-[#4fd1c5]"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Live PostgreSQL Telemetry</span>
             <span class="font-mono text-[11px]">Asyncpg + Celery</span>
@@ -383,7 +383,7 @@
           </div>
         </div>
         <!-- Overlapping Floating Stat Card (exact #3f7abd AIG style) -->
-        <div class="hidden sm:block absolute -bottom-6 -right-4 bg-[#3f7abd] rounded-xl px-5 py-4 shadow-lg border border-white/15">
+        <div class="hidden sm:block absolute -bottom-3 -right-3 bg-[#3f7abd] rounded-xl px-5 py-3.5 shadow-lg border border-white/15">
           <div class="text-2xl font-bold leading-none">100%</div>
           <div class="text-[11px] text-white/85 mt-1">Zero Double-Bookings</div>
         </div>
@@ -406,15 +406,18 @@
         </div>
 
         <!-- Role Switcher -->
-        <div class="bg-white/10 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 border border-white/15">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-white/80 mr-1">Act As:</span>
-            <button type="button" data-role="ADMIN" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/40 text-white hover:bg-white hover:text-[#1f5fa8] transition cursor-pointer">Admin</button>
-            <button type="button" data-role="DOCTOR" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/40 text-white hover:bg-white hover:text-[#1f5fa8] transition cursor-pointer">Doctor</button>
-            <button type="button" data-role="RECEPTIONIST" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/40 text-white hover:bg-white hover:text-[#1f5fa8] transition cursor-pointer">Receptionist</button>
-            <button type="button" data-role="LAB_TECH" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/40 text-white hover:bg-white hover:text-[#1f5fa8] transition cursor-pointer">Lab Tech</button>
+        <div class="bg-white/10 rounded-xl p-4 border border-white/15 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-white/80 mr-1">Act As:</span>
+              <button type="button" data-role="ADMIN" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">Admin</button>
+              <button type="button" data-role="DOCTOR" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">Doctor</button>
+              <button type="button" data-role="RECEPTIONIST" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">Receptionist</button>
+              <button type="button" data-role="LAB_TECH" class="role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">Lab Tech</button>
+            </div>
+            <div id="authBadge" class="text-xs font-semibold text-[#4fd1c5]">Click a role to switch JWT</div>
           </div>
-          <div id="authBadge" class="text-xs font-medium text-[#4fd1c5]">Not signed in &mdash; click a role</div>
+          <div id="rolePermissions" class="hidden pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
         </div>
       </div>
     </div>
@@ -626,7 +629,15 @@
       return { status: res.status, data, ms };
     }
 
+    const ROLE_CAPS = {
+      ADMIN: 'Full Access: Patients, OPD Booking, Lab Results, Audit Logs & Reports',
+      DOCTOR: 'Own Schedule & Patients, View Lab Results, HL7->FHIR (Audit Logs: 403 Blocked)',
+      RECEPTIONIST: 'Book/Cancel OPD Slots, Patient Demographics, HL7->FHIR (Audit/Lab Submit: 403 Blocked)',
+      LAB_TECH: 'Submit & View Lab Results, Limited Patient Search, HL7->FHIR (Booking/Audit: 403 Blocked)',
+    };
+
     async function loginAs(role, silent = false) {
+      document.getElementById('authBadge').textContent = `Signing in as ${role}...`;
       if (!state.creds.length) {
         const r = await fetch('/demo/credentials');
         state.creds = await r.json();
@@ -649,10 +660,22 @@
       document.querySelectorAll('.role-btn').forEach(b => {
         const active = b.dataset.role === state.role;
         b.className = active
-          ? 'role-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#1f5fa8] border border-white shadow-sm cursor-pointer transition'
-          : 'role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/40 text-white hover:bg-white hover:text-[#1f5fa8] cursor-pointer transition';
+          ? 'role-btn px-3 py-1 rounded-full text-xs font-bold bg-[#4fd1c5] text-[#0b2c4d] border border-[#4fd1c5] shadow-sm cursor-pointer transition'
+          : 'role-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 cursor-pointer transition';
       });
-      document.getElementById('authBadge').textContent = state.role ? `Acting as: ${state.role}` : 'Not signed in — click a role';
+      document.getElementById('authBadge').textContent = state.role ? `Active JWT: ${state.role}` : 'Click a role to switch JWT';
+      const perm = document.getElementById('rolePermissions');
+      if (state.role && ROLE_CAPS[state.role]) {
+        perm.classList.remove('hidden');
+        perm.innerHTML = `<span class="text-white/90">${ROLE_CAPS[state.role]}</span><button type="button" onclick="openDrawerAndTestRbac()" class="px-3 py-1 rounded-lg bg-white text-[#0b2c4d] font-semibold hover:bg-slate-100 transition cursor-pointer shrink-0">Test ${state.role} Permissions &rarr;</button>`;
+      } else {
+        perm.classList.add('hidden');
+      }
+    }
+
+    async function openDrawerAndTestRbac() {
+      await openDrawer('audit');
+      await testRbacMatrix();
     }
 
     function animateCounter(el, target) {
