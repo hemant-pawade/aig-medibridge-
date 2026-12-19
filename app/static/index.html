@@ -576,6 +576,7 @@
         <button id="closeDrawerBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 text-sm hover:bg-slate-100" aria-label="Close">&times;</button>
       </div>
       <div id="drawerBody" class="space-y-4 text-sm"></div>
+      <div id="talkTrack" class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-slate-800 space-y-1.5"></div>
       <div class="mt-auto border-t border-slate-200 pt-3">
         <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
           <span>Request / Response Inspector</span>
@@ -740,6 +741,19 @@
       return d.toISOString();
     }
 
+    function setTalkTrack(flow, say) {
+      const el = document.getElementById('talkTrack');
+      if (!el) return;
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-amber-900 uppercase tracking-wider text-[10px]">What to Say to Interviewer (End-to-End)</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Simple English</span>
+        </div>
+        <div class="font-mono text-[11px] text-slate-700 bg-white/80 rounded-lg px-2.5 py-1.5 border border-amber-200/70"><b>Flow:</b> ${flow}</div>
+        <div class="text-slate-800 leading-relaxed">&ldquo;${say}&rdquo;</div>
+      `;
+    }
+
     async function openDrawer(kind) {
       if (!state.token) await loginAs(kind === 'webhook' ? 'LAB_TECH' : (kind === 'audit' ? 'ADMIN' : 'RECEPTIONIST'));
       document.getElementById('drawerOverlay').classList.remove('hidden');
@@ -779,6 +793,10 @@
           <div id="raceSummary" class="text-xs"></div>
           <div id="raceTiles" class="grid grid-cols-5 gap-1.5"></div>
         `;
+        setTalkTrack(
+          'Receptionist/Patient -> FastAPI (Async) -> PostgreSQL SELECT FOR UPDATE + Partial Unique Index -> 201 / 409',
+          'In hospital OPD, multiple receptionists often click Book on the same doctor slot at once. I lock the doctor row with SELECT FOR UPDATE and enforce a PostgreSQL Partial Unique Index (WHERE status = BOOKED), so only 1 request wins (201) and the rest get 409 Conflict—while cancelled slots can still be rebooked.'
+        );
       } else if (kind === 'webhook') {
         title.textContent = '2. LIS/SAP Webhook Idempotency';
         const pat = state.patients[0]?.mrn || 'MRN00000001';
@@ -803,6 +821,10 @@
           </div>
           <div id="whTimeline" class="text-xs space-y-2"></div>
         `;
+        setTalkTrack(
+          'Lab Analyzer (LIS) -> FastAPI + Pydantic v2 -> Redis Idempotency-Key -> PostgreSQL + Celery SAP/ERP Sync',
+          'Lab machines frequently retry webhooks on network timeouts. Using an Idempotency-Key in Redis and PostgreSQL, the first call saves the lab report and queues async SAP/ERP billing sync (202 Queued), and any retry with the same key returns 200 Ignored so we never create duplicate reports.'
+        );
       } else if (kind === 'audit') {
         title.textContent = '3. RBAC & Immutable Audit Logs';
         body.innerHTML = `
@@ -817,6 +839,10 @@
           <div id="rbacOut" class="space-y-1.5 text-xs"></div>
           <div id="auditOut" class="space-y-1.5 text-xs max-h-52 overflow-y-auto"></div>
         `;
+        setTalkTrack(
+          'JWT Auth -> FastAPI require_roles() RBAC -> PII Masking -> PostgreSQL Append-Only Audit Trigger',
+          'Every API checks JWT roles on the server across 4 hospital roles (Admin, Doctor, Receptionist, Lab Tech). Sensitive patient fields like phone and email are masked before logging, and an append-only PostgreSQL trigger blocks any UPDATE or DELETE on audit_logs.'
+        );
       } else if (kind === 'fhir') {
         title.textContent = '4. HL7 v2 -> FHIR R4 Live Converter';
         const sampleHl7 = [
@@ -833,6 +859,10 @@
           <button type="button" onclick="convertHl7()" class="px-4 py-2 rounded-lg bg-[#1f5fa8] hover:bg-[#1a4f8a] text-white text-xs font-semibold cursor-pointer">Step 1: Convert to FHIR R4 Bundle</button>
           <div id="fhirSummary" class="text-xs"></div>
         `;
+        setTalkTrack(
+          'Legacy HIS/LIS (HL7 v2 Pipe Text) -> FastAPI Parser -> FHIR R4 Patient & Observation JSON Bundle',
+          'Older hospital lab and HIS machines send pipe-delimited HL7 v2 messages (MSH, PID, OBX). This endpoint parses those segments and maps them live into a clean HL7 FHIR R4 JSON Bundle for modern apps and analytics.'
+        );
       }
     }
 
